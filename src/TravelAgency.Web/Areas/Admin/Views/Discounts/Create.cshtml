@@ -1,0 +1,61 @@
+@model DiscountCreateEditViewModel
+@{
+    ViewData["Title"] = "Create Discount";
+}
+
+<div class="admin-card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="TravelPackageId" class="form-label">Package *</label>
+                    <select asp-for="TravelPackageId" asp-items="ViewBag.Packages" class="form-select">
+                        <option value="">Select a package</option>
+                    </select>
+                    <span asp-validation-for="TravelPackageId" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Name" class="form-label">Discount Name *</label>
+                    <input asp-for="Name" class="form-input" placeholder="e.g., Flash Sale, Early Bird" />
+                    <span asp-validation-for="Name" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DiscountPercent" class="form-label">Discount Percentage *</label>
+                    <input asp-for="DiscountPercent" type="number" step="0.01" min="0.01" max="100" class="form-input" />
+                    <span asp-validation-for="DiscountPercent" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label">Start Date & Time *</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-input" />
+                    <span asp-validation-for="StartDate" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">End Date & Time *</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-input" />
+                    <span asp-validation-for="EndDate" class="form-error"></span>
+                    <span class="form-hint">Maximum 7 days from start date</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input asp-for="IsActive" type="checkbox" />
+                        <span>Active</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Discount</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

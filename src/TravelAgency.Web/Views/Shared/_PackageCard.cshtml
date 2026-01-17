@@ -1,0 +1,96 @@
+@model PackageCardViewModel
+
+<article class="package-card">
+    <a asp-controller="Packages" asp-action="Details" asp-route-id="@Model.Id" class="card-link">
+        <div class="card-image">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+            }
+            else
+            {
+                <div class="card-image-placeholder">
+                    <i class="fas fa-image"></i>
+                </div>
+            }
+            @if (Model.IsOnSale)
+            {
+                <span class="card-badge badge-sale">
+                    <i class="fas fa-tag"></i> @Model.DiscountPercentage?.ToString("0")% OFF
+                </span>
+            }
+            <span class="card-badge badge-type">@Model.PackageType</span>
+        </div>
+        <div class="card-content">
+            <div class="card-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>@Model.Destination, @Model.Country</span>
+            </div>
+            <h3 class="card-title">@Model.Name</h3>
+            <div class="card-meta">
+                @if (Model.DepartureCount > 0)
+                {
+                    <span class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        @Model.DepartureCount @(Model.DepartureCount == 1 ? "departure" : "departures")
+                    </span>
+                }
+                @if (Model.Duration.HasValue)
+                {
+                    <span class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        @Model.Duration days
+                    </span>
+                }
+                @if (Model.ReviewCount > 0)
+                {
+                    <span class="meta-item rating">
+                        <i class="fas fa-star"></i>
+                        @Model.AverageRating.ToString("0.0") (@Model.ReviewCount)
+                    </span>
+                }
+            </div>
+            <div class="card-footer">
+                <div class="card-price">
+                    @if (Model.IsOnSale)
+                    {
+                        <span class="price-original">$@Model.BasePrice.ToString("N0")</span>
+                    }
+                    <span class="price-current">$@Model.CurrentPrice.ToString("N0")</span>
+                    <span class="price-unit">per person</span>
+                </div>
+                <div class="card-availability">
+                    @if (Model.AvailableRooms > 0)
+                    {
+                        <span class="availability-badge available">
+                            <i class="fas fa-check-circle"></i> @Model.AvailableRooms rooms left
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="availability-badge sold-out">
+                            <i class="fas fa-clock"></i> Sold Out
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </a>
+    <div class="card-actions">
+        <a asp-controller="Packages" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline btn-sm">
+            <i class="fas fa-info-circle"></i> Details
+        </a>
+        @if (Model.AvailableRooms > 0)
+        {
+            <a asp-controller="Packages" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">
+                <i class="fas fa-shopping-cart"></i> Book Now
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Packages" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary btn-sm">
+                <i class="fas fa-bell"></i> Join Waitlist
+            </a>
+        }
+    </div>
+</article>

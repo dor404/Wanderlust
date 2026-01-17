@@ -1,0 +1,56 @@
+@model PaymentResultViewModel
+@{
+    ViewData["Title"] = "Payment Successful";
+}
+
+<section class="section section-centered">
+    <div class="container container-sm">
+        <div class="success-card">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Payment Successful!</h1>
+            <p class="success-message">Your booking has been confirmed. Get ready for an amazing adventure!</p>
+
+            <div class="success-details">
+                <div class="detail-row">
+                    <span class="label">Booking Reference</span>
+                    <span class="value">#@Model.BookingId.ToString("D6")</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Trip</span>
+                    <span class="value">@Model.PackageName</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Amount Paid</span>
+                    <span class="value">$@Model.AmountPaid.ToString("N2")</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.TransactionId))
+                {
+                    <div class="detail-row">
+                        <span class="label">Transaction ID</span>
+                        <span class="value">@Model.TransactionId</span>
+                    </div>
+                }
+            </div>
+
+            <div class="success-note">
+                <i class="fas fa-envelope"></i>
+                <p>A confirmation email has been sent to your registered email address with all the details.</p>
+            </div>
+
+            <div class="success-actions">
+                <a asp-controller="Dashboard" asp-action="DownloadItinerary" asp-route-bookingId="@Model.BookingId" 
+                   class="btn btn-primary">
+                    <i class="fas fa-download"></i> Download Itinerary
+                </a>
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+                <a asp-controller="Packages" asp-action="Index" class="btn btn-ghost">
+                    <i class="fas fa-compass"></i> Explore More Trips
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

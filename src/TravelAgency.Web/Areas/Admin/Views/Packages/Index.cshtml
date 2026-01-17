@@ -1,0 +1,80 @@
+@model IEnumerable<TravelPackage>
+@{
+    ViewData["Title"] = "Manage Packages";
+}
+
+<div class="admin-toolbar">
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Package
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="card-body">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Destination</th>
+                    <th>Price</th>
+                    <th>Type</th>
+                    <th>Departures</th>
+                    <th>Visibility</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var package in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(package.ImageUrl))
+                            {
+                                <img src="@package.ImageUrl" alt="@package.Name" class="table-thumb" />
+                            }
+                        </td>
+                        <td><strong>@package.Name</strong></td>
+                        <td>@package.Destination, @package.Country</td>
+                        <td>
+                            @if (package.IsOnSale)
+                            {
+                                <span class="price-strike">$@package.BasePrice.ToString("N0")</span>
+                            }
+                            $@package.CurrentPrice.ToString("N0")
+                        </td>
+                        <td><span class="type-badge">@package.PackageType</span></td>
+                        <td>
+                            <a asp-action="Departures" asp-route-packageId="@package.Id" class="link">
+                                @package.DepartureOptions.Count departures
+                            </a>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleVisibility" asp-route-id="@package.Id" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-icon @(package.IsVisible ? "btn-success" : "btn-ghost")">
+                                    <i class="fas @(package.IsVisible ? "fa-eye" : "fa-eye-slash")"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="Edit" asp-route-id="@package.Id" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a asp-action="Departures" asp-route-packageId="@package.Id" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-calendar"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@package.Id" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Are you sure you want to delete this package?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

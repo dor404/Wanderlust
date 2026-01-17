@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin | Wanderlust</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-brand">
+                    <i class="fas fa-compass"></i>
+                    <span>Wanderlust</span>
+                </a>
+                <span class="sidebar-badge">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a asp-controller="Dashboard" asp-action="Index" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a asp-controller="Packages" asp-action="Index" class="nav-link">
+                    <i class="fas fa-suitcase"></i> Packages
+                </a>
+                <a asp-controller="Discounts" asp-action="Index" class="nav-link">
+                    <i class="fas fa-tags"></i> Discounts
+                </a>
+                <a asp-controller="Bookings" asp-action="Index" class="nav-link">
+                    <i class="fas fa-calendar-check"></i> Bookings
+                </a>
+                <a asp-controller="Users" asp-action="Index" class="nav-link">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a asp-controller="Reminders" asp-action="Index" class="nav-link">
+                    <i class="fas fa-bell"></i> Reminders
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-globe"></i> View Site
+                </a>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+                    <button type="submit" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>@ViewData["Title"]</h1>
+                <div class="header-user">
+                    <i class="fas fa-user-shield"></i>
+                    <span>@User.Identity?.Name</span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> @TempData["Success"]
+                        <button class="alert-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                        <button class="alert-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

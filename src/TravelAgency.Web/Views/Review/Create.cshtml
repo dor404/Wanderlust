@@ -1,0 +1,66 @@
+@model CreateReviewViewModel
+@{
+    ViewData["Title"] = Model.IsServiceReview ? "Write a Service Review" : "Write a Review";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">@(Model.IsServiceReview ? "Share Your Experience" : "Review Your Trip")</h1>
+        @if (!Model.IsServiceReview && !string.IsNullOrEmpty(Model.PackageName))
+        {
+            <p class="page-subtitle">@Model.PackageName</p>
+        }
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container-sm">
+        <div class="form-card">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="IsServiceReview" />
+                @if (Model.TravelPackageId.HasValue)
+                {
+                    <input type="hidden" asp-for="TravelPackageId" />
+                }
+
+                <div class="form-group">
+                    <label class="form-label">Your Rating</label>
+                    <div class="star-rating">
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            <input type="radio" name="Rating" value="@i" id="star@i" required />
+                            <label for="star@i"><i class="fas fa-star"></i></label>
+                        }
+                    </div>
+                    <span asp-validation-for="Rating" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Title" class="form-label">Review Title</label>
+                    <input asp-for="Title" class="form-input" placeholder="Summarize your experience" />
+                    <span asp-validation-for="Title" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Content" class="form-label">Your Review</label>
+                    <textarea asp-for="Content" class="form-textarea" rows="6" 
+                              placeholder="Share the details of your experience..."></textarea>
+                    <span asp-validation-for="Content" class="form-error"></span>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-ghost">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

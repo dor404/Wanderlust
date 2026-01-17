@@ -1,0 +1,16 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+*.cache
+*.log
+*.db
+*.db-shm
+*.db-wal
+appsettings.Development.json
+node_modules/
+wwwroot/lib/

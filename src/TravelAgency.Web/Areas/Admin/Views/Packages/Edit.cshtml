@@ -1,0 +1,91 @@
+@model PackageCreateEditViewModel
+@{
+    ViewData["Title"] = "Edit Package";
+}
+
+<div class="admin-card">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label asp-for="Name" class="form-label">Package Name *</label>
+                    <input asp-for="Name" class="form-input" />
+                    <span asp-validation-for="Name" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Destination" class="form-label">Destination *</label>
+                    <input asp-for="Destination" class="form-input" />
+                    <span asp-validation-for="Destination" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Country" class="form-label">Country *</label>
+                    <input asp-for="Country" class="form-input" />
+                    <span asp-validation-for="Country" class="form-error"></span>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Description" class="form-label">Description *</label>
+                    <textarea asp-for="Description" class="form-textarea" rows="5"></textarea>
+                    <span asp-validation-for="Description" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="BasePrice" class="form-label">Base Price ($) *</label>
+                    <input asp-for="BasePrice" type="number" step="0.01" class="form-input" />
+                    <span asp-validation-for="BasePrice" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PackageType" class="form-label">Package Type *</label>
+                    <select asp-for="PackageType" asp-items="Html.GetEnumSelectList<PackageType>()" class="form-select"></select>
+                    <span asp-validation-for="PackageType" class="form-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MinimumAge" class="form-label">Minimum Age</label>
+                    <input asp-for="MinimumAge" type="number" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MaximumAge" class="form-label">Maximum Age</label>
+                    <input asp-for="MaximumAge" type="number" class="form-input" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="ImageUrl" class="form-label">Primary Image URL</label>
+                    <input asp-for="ImageUrl" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ImageUrl2" class="form-label">Secondary Image URL</label>
+                    <input asp-for="ImageUrl2" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ImageUrl3" class="form-label">Third Image URL</label>
+                    <input asp-for="ImageUrl3" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input asp-for="IsVisible" type="checkbox" />
+                        <span>Visible on site</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

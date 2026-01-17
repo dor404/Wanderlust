@@ -1,0 +1,135 @@
+@model Booking
+@{
+    ViewData["Title"] = $"Booking #{Model.Id:D6}";
+}
+
+<div class="admin-toolbar">
+    <a asp-action="Index" class="btn btn-ghost">
+        <i class="fas fa-arrow-left"></i> Back to Bookings
+    </a>
+</div>
+
+<div class="detail-layout">
+    <div class="admin-card">
+        <div class="card-header">
+            <h2><i class="fas fa-info-circle"></i> Booking Details</h2>
+            <span class="status-badge status-@Model.Status.ToString().ToLower() badge-lg">@Model.Status</span>
+        </div>
+        <div class="card-body">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">Booking ID</span>
+                    <span class="value">#@Model.Id.ToString("D6")</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Customer</span>
+                    <span class="value">@Model.User.FullName (@Model.User.Email)</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Package</span>
+                    <span class="value">@Model.DepartureOption.TravelPackage.Name</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Destination</span>
+                    <span class="value">@Model.DepartureOption.TravelPackage.Destination, @Model.DepartureOption.TravelPackage.Country</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Travel Dates</span>
+                    <span class="value">
+                        @Model.DepartureOption.StartDate.ToString("MMM dd, yyyy") - 
+                        @Model.DepartureOption.EndDate.ToString("MMM dd, yyyy")
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Rooms</span>
+                    <span class="value">@Model.RoomsBooked</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Guests</span>
+                    <span class="value">@Model.NumberOfGuests</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Total Price</span>
+                    <span class="value">$@Model.TotalPrice.ToString("N2")</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Amount Paid</span>
+                    <span class="value">$@Model.PricePaid.ToString("N2")</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Created At</span>
+                    <span class="value">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' HH:mm") UTC</span>
+                </div>
+                @if (Model.ConfirmedAt.HasValue)
+                {
+                    <div class="info-item">
+                        <span class="label">Confirmed At</span>
+                        <span class="value">@Model.ConfirmedAt.Value.ToString("MMMM dd, yyyy 'at' HH:mm") UTC</span>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.SpecialRequests))
+                {
+                    <div class="info-item full-width">
+                        <span class="label">Special Requests</span>
+                        <span class="value">@Model.SpecialRequests</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.PaymentAttempts.Any())
+    {
+        <div class="admin-card">
+            <div class="card-header">
+                <h2><i class="fas fa-credit-card"></i> Payment History</h2>
+            </div>
+            <div class="card-body">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Provider</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.PaymentAttempts.OrderByDescending(p => p.CreatedAt))
+                        {
+                            <tr>
+                                <td>@payment.CreatedAt.ToString("MMM dd, HH:mm")</td>
+                                <td>@payment.Provider</td>
+                                <td>$@payment.Amount.ToString("N2")</td>
+                                <td><span class="status-badge status-@payment.Status.ToString().ToLower()">@payment.Status</span></td>
+                                <td><code>@payment.ProviderReferenceId</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (Model.Status == BookingStatus.Confirmed || Model.Status == BookingStatus.PendingPayment)
+    {
+        <div class="admin-card">
+            <div class="card-header">
+                <h2><i class="fas fa-cog"></i> Actions</h2>
+            </div>
+            <div class="card-body">
+                <form asp-action="CancelBooking" asp-route-id="@Model.Id" method="post" 
+                      onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    <div class="form-group">
+                        <label class="form-label">Cancellation Reason</label>
+                        <textarea name="reason" class="form-textarea" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Cancel Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

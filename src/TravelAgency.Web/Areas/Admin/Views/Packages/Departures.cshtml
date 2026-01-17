@@ -1,0 +1,92 @@
+@model IEnumerable<PackageDepartureOption>
+@{
+    var package = ViewBag.Package as TravelPackage;
+    ViewData["Title"] = $"Departures - {package?.Name}";
+}
+
+<div class="admin-toolbar">
+    <a asp-action="Index" class="btn btn-ghost">
+        <i class="fas fa-arrow-left"></i> Back to Packages
+    </a>
+    <a asp-action="CreateDeparture" asp-route-packageId="@package?.Id" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Departure
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2>@package?.Name - Departure Options</h2>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Dates</th>
+                        <th>Duration</th>
+                        <th>Total Rooms</th>
+                        <th>Price Override</th>
+                        <th>Booking Deadline</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var departure in Model)
+                    {
+                        var bookedRooms = departure.TotalRooms - departure.AvailableRooms;
+                        <tr class="@(!departure.IsActive ? "row-inactive" : "")">
+                            <td>
+                                @departure.StartDate.ToString("MMM dd, yyyy") - 
+                                @departure.EndDate.ToString("MMM dd, yyyy")
+                            </td>
+                            <td>@departure.Duration days</td>
+                            <td>
+                                <strong>@departure.TotalRooms</strong>
+                                @if (bookedRooms > 0)
+                                {
+                                    <span class="text-muted" style="font-size: 0.85em;">
+                                        (@bookedRooms booked, @departure.AvailableRooms left)
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (departure.PriceOverride.HasValue)
+                                {
+                                    <span>$@departure.PriceOverride.Value.ToString("N0")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Default</span>
+                                }
+                            </td>
+                            <td>@departure.LatestBookingDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (departure.IsActive)
+                                {
+                                    <span class="status-badge status-confirmed">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-cancelled">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="EditDeparture" asp-route-id="@departure.Id" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">
+                <p>No departure options yet.</p>
+            </div>
+        }
+    </div>
+</div>

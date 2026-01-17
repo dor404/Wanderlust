@@ -1,0 +1,215 @@
+@model PaymentViewModel
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">Secure Payment</h1>
+        <p class="page-subtitle">Complete your booking for @Model.BookingDetails.PackageName</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="payment-layout">
+            <div class="payment-form-container">
+                <form asp-action="ProcessPayment" method="post" id="paymentForm">
+                    <input type="hidden" asp-for="BookingId" />
+
+                    <div class="form-card">
+                        <div class="secure-badge">
+                            <i class="fas fa-lock"></i>
+                            <span>Secure SSL Encrypted Payment</span>
+                        </div>
+
+                        <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+
+                        <div class="payment-methods">
+                            <label class="payment-method">
+                                <input type="radio" name="SelectedProvider" value="Simulated" checked />
+                                <div class="method-content">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Credit / Debit Card</span>
+                                </div>
+                            </label>
+                            <label class="payment-method">
+                                <input type="radio" name="SelectedProvider" value="PayPal" />
+                                <div class="method-content">
+                                    <i class="fab fa-paypal"></i>
+                                    <span>PayPal</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="cardDetails" class="card-details">
+                            <div class="form-group">
+                                <label asp-for="CardholderName" class="form-label">Cardholder Name</label>
+                                <input asp-for="CardholderName" class="form-input" placeholder="Name as shown on card" />
+                                <span asp-validation-for="CardholderName" class="form-error"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="CardNumber" class="form-label">Card Number</label>
+                                <div class="input-with-icon">
+                                    <input asp-for="CardNumber" class="form-input" placeholder="1234 5678 9012 3456" 
+                                           maxlength="19" id="cardNumber" autocomplete="cc-number" />
+                                    <span class="card-type-icon" id="cardTypeIcon"></span>
+                                </div>
+                                <span asp-validation-for="CardNumber" class="form-error"></span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Expiry Date</label>
+                                    <div class="expiry-inputs">
+                                        <select asp-for="ExpiryMonth" class="form-select">
+                                            <option value="">MM</option>
+                                            @for (int i = 1; i <= 12; i++)
+                                            {
+                                                <option value="@i">@i.ToString("D2")</option>
+                                            }
+                                        </select>
+                                        <select asp-for="ExpiryYear" class="form-select">
+                                            <option value="">YYYY</option>
+                                            @for (int i = DateTime.Now.Year; i <= DateTime.Now.Year + 10; i++)
+                                            {
+                                                <option value="@i">@i</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <span asp-validation-for="ExpiryMonth" class="form-error"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="CVV" class="form-label">CVV</label>
+                                    <input asp-for="CVV" class="form-input" placeholder="123" maxlength="4" 
+                                           autocomplete="cc-csc" />
+                                    <span asp-validation-for="CVV" class="form-error"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="security-note">
+                            <i class="fas fa-shield-alt"></i>
+                            <p>Your card information is never stored on our servers. All transactions are processed securely.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-ghost">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg" id="payButton">
+                            <i class="fas fa-lock"></i> Pay $@Model.BookingDetails.TotalPrice.ToString("N2")
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="payment-summary">
+                <div class="summary-card">
+                    <h3>Booking Summary</h3>
+                    <div class="summary-item">
+                        <span class="label">Trip</span>
+                        <span class="value">@Model.BookingDetails.PackageName</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Destination</span>
+                        <span class="value">@Model.BookingDetails.Destination</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Dates</span>
+                        <span class="value">
+                            @Model.BookingDetails.StartDate.ToString("MMM dd") - 
+                            @Model.BookingDetails.EndDate.ToString("MMM dd, yyyy")
+                        </span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Rooms</span>
+                        <span class="value">@Model.BookingDetails.RoomsBooked</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Guests</span>
+                        <span class="value">@Model.BookingDetails.NumberOfGuests</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-item total">
+                        <span class="label">Total</span>
+                        <span class="value">$@Model.BookingDetails.TotalPrice.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-check-circle"></i> What's Included</h4>
+                    <ul>
+                        <li>Accommodations</li>
+                        <li>Airport transfers</li>
+                        <li>Selected meals</li>
+                        <li>24/7 support</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle card details based on payment method
+        function toggleCardFields(isPayPal) {
+            const cardDetails = document.getElementById('cardDetails');
+            const payButton = document.getElementById('payButton');
+            const cardInputs = cardDetails.querySelectorAll('input, select');
+            
+            if (isPayPal) {
+                cardDetails.style.display = 'none';
+                payButton.innerHTML = '<i class="fab fa-paypal"></i> Pay with PayPal';
+                // Disable card inputs to bypass validation
+                cardInputs.forEach(input => {
+                    input.disabled = true;
+                    input.removeAttribute('data-val-required');
+                });
+            } else {
+                cardDetails.style.display = 'block';
+                payButton.innerHTML = '<i class="fas fa-lock"></i> Pay $@Model.BookingDetails.TotalPrice.ToString("N2")';
+                // Re-enable card inputs
+                cardInputs.forEach(input => {
+                    input.disabled = false;
+                });
+            }
+        }
+
+        document.querySelectorAll('input[name="SelectedProvider"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                toggleCardFields(this.value === 'PayPal');
+            });
+        });
+
+        // Initialize on page load
+        const selectedProvider = document.querySelector('input[name="SelectedProvider"]:checked');
+        if (selectedProvider) {
+            toggleCardFields(selectedProvider.value === 'PayPal');
+        }
+
+        // Format card number
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formatted = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formatted;
+
+            // Update card type icon
+            const icon = document.getElementById('cardTypeIcon');
+            if (value.startsWith('4')) {
+                icon.innerHTML = '<i class="fab fa-cc-visa"></i>';
+            } else if (value.startsWith('5')) {
+                icon.innerHTML = '<i class="fab fa-cc-mastercard"></i>';
+            } else if (value.startsWith('3')) {
+                icon.innerHTML = '<i class="fab fa-cc-amex"></i>';
+            } else {
+                icon.innerHTML = '';
+            }
+        });
+    </script>
+}

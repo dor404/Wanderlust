@@ -1,0 +1,85 @@
+@model IEnumerable<DiscountRule>
+@{
+    ViewData["Title"] = "Manage Discounts";
+}
+
+<div class="admin-toolbar">
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Create Discount
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="card-body">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Package</th>
+                    <th>Name</th>
+                    <th>Discount</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var discount in Model)
+                {
+                    <tr class="@(!discount.IsActive ? "row-inactive" : "")">
+                        <td>@discount.TravelPackage.Name</td>
+                        <td><strong>@discount.Name</strong></td>
+                        <td><span class="discount-badge">@discount.DiscountPercent%</span></td>
+                        <td>@discount.StartDate.ToString("MMM dd, HH:mm")</td>
+                        <td>@discount.EndDate.ToString("MMM dd, HH:mm")</td>
+                        <td>
+                            @if (discount.IsCurrentlyActive)
+                            {
+                                <span class="status-badge status-confirmed">Active Now</span>
+                            }
+                            else if (discount.StartDate > DateTime.UtcNow)
+                            {
+                                <span class="status-badge status-pendingpayment">Scheduled</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-cancelled">Ended</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="Edit" asp-route-id="@discount.Id" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form asp-action="ToggleActive" asp-route-id="@discount.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm @(discount.IsActive ? "btn-warning" : "btn-success")">
+                                        <i class="fas @(discount.IsActive ? "fa-pause" : "fa-play")"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@discount.Id" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Delete this discount?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h3><i class="fas fa-info-circle"></i> Discount Rules</h3>
+    </div>
+    <div class="card-body">
+        <ul>
+            <li>Maximum discount duration: <strong>7 days</strong></li>
+            <li>Original price will be shown with strikethrough when discount is active</li>
+            <li>Only one discount per package can be active at a time (highest percentage wins)</li>
+        </ul>
+    </div>
+</div>

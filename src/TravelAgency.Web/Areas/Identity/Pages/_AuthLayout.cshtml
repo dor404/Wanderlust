@@ -1,0 +1,238 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Wanderlust Travel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .auth-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f5f3ef 0%, #e8e5e0 100%);
+        }
+        
+        .auth-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #2d5a5a;
+            margin-bottom: 1rem;
+            text-decoration: none;
+        }
+        
+        .auth-logo i {
+            color: #c4a35a;
+        }
+        
+        .auth-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            color: #2c3e50;
+            margin: 0 0 0.5rem;
+        }
+        
+        .auth-subtitle {
+            color: #6c7a89;
+            margin: 0;
+        }
+        
+        .auth-card .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .auth-card .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .auth-card .form-control,
+        .auth-card input[type="text"],
+        .auth-card input[type="email"],
+        .auth-card input[type="password"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #e8e5e0;
+            border-radius: 8px;
+            background: #faf9f7;
+            transition: border-color 0.2s, background 0.2s;
+            font-family: 'Outfit', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        .auth-card .form-control:focus,
+        .auth-card input:focus {
+            outline: none;
+            border-color: #2d5a5a;
+            background: white;
+        }
+        
+        .auth-card .btn-primary,
+        .auth-card button[type="submit"] {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+            font-weight: 500;
+            background: #2d5a5a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: 'Outfit', sans-serif;
+            margin-top: 0.5rem;
+        }
+        
+        .auth-card .btn-primary:hover,
+        .auth-card button[type="submit"]:hover {
+            background: #3d7a7a;
+        }
+        
+        .auth-card a {
+            color: #2d5a5a;
+        }
+        
+        .auth-card a:hover {
+            color: #3d7a7a;
+        }
+        
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e8e5e0;
+        }
+        
+        .auth-links a {
+            display: block;
+            margin: 0.5rem 0;
+            color: #6c7a89;
+            font-size: 0.9375rem;
+        }
+        
+        .text-danger,
+        .validation-summary-errors {
+            color: #a94442;
+            font-size: 0.875rem;
+        }
+        
+        .validation-summary-errors ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+        
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2d5a5a;
+        }
+        
+        .form-check label {
+            font-size: 0.9375rem;
+            color: #6c7a89;
+        }
+        
+        .external-logins {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e8e5e0;
+        }
+        
+        @@media (max-width: 480px) {
+            .auth-card {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <header class="site-header">
+            <nav class="navbar">
+                <div class="container">
+                    <a class="navbar-brand" href="/">
+                        <span class="brand-icon"><i class="fas fa-compass"></i></span>
+                        <span class="brand-text">Wanderlust</span>
+                    </a>
+                    <div class="navbar-auth">
+                        <a href="/" class="btn btn-ghost btn-sm">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <a href="/" class="auth-logo">
+                        <i class="fas fa-compass"></i>
+                        <span>Wanderlust</span>
+                    </a>
+                    <h1 class="auth-title">@ViewData["Title"]</h1>
+                </div>
+                
+                @RenderBody()
+            </div>
+        </div>
+
+        <footer class="site-footer" style="padding: 1rem 0;">
+            <div class="container">
+                <div class="footer-bottom" style="border: none; padding: 0;">
+                    <p>&copy; @DateTime.Now.Year Wanderlust Travel Agency. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

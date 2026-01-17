@@ -1,0 +1,105 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-primary"><i class="fas fa-suitcase"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.TotalPackages</span>
+            <span class="stat-label">Total Packages</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-success"><i class="fas fa-eye"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.ActivePackages</span>
+            <span class="stat-label">Active Packages</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-info"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.TotalUsers</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-warning"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.TotalBookings</span>
+            <span class="stat-label">Total Bookings</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-danger"><i class="fas fa-clock"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">@Model.PendingBookings</span>
+            <span class="stat-label">Pending Payment</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-success"><i class="fas fa-dollar-sign"></i></div>
+        <div class="stat-info">
+            <span class="stat-value">$@Model.TotalRevenue.ToString("N0")</span>
+            <span class="stat-label">Total Revenue</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2><i class="fas fa-history"></i> Recent Bookings</h2>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Package</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.RecentBookings)
+                {
+                    <tr>
+                        <td>#@booking.Id.ToString("D6")</td>
+                        <td>@booking.UserName</td>
+                        <td>@booking.PackageName</td>
+                        <td>$@booking.Amount.ToString("N0")</td>
+                        <td><span class="status-badge status-@booking.Status.ToString().ToLower()">@booking.Status</span></td>
+                        <td>@booking.CreatedAt.ToString("MMM dd, HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h3>Quick Actions</h3>
+    <div class="actions-grid">
+        <a asp-controller="Packages" asp-action="Create" class="action-card">
+            <i class="fas fa-plus-circle"></i>
+            <span>Add Package</span>
+        </a>
+        <a asp-controller="Discounts" asp-action="Create" class="action-card">
+            <i class="fas fa-tag"></i>
+            <span>Create Discount</span>
+        </a>
+        <a asp-controller="Users" asp-action="Create" class="action-card">
+            <i class="fas fa-user-plus"></i>
+            <span>Add User</span>
+        </a>
+        <a asp-controller="Reminders" asp-action="Index" class="action-card">
+            <i class="fas fa-bell"></i>
+            <span>Send Reminders</span>
+        </a>
+    </div>
+</div>

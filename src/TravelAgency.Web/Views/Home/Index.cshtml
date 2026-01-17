@@ -1,0 +1,187 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Discover Your Next Adventure";
+}
+
+<section class="hero">
+    <div class="hero-background">
+        <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+        <h1 class="hero-title">Discover Your Next Adventure</h1>
+        <p class="hero-subtitle">Handcrafted journeys to the world's most breathtaking destinations</p>
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-number" id="trip-counter">@Model.TotalTripsCount</span>
+                <span class="stat-label">Unique Trips</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">50+</span>
+                <span class="stat-label">Destinations</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">10K+</span>
+                <span class="stat-label">Happy Travelers</span>
+            </div>
+        </div>
+        <a asp-controller="Packages" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="fas fa-search"></i> Explore All Trips
+        </a>
+    </div>
+</section>
+
+@if (Model.OnSalePackages.Any())
+{
+    <section class="section section-sale">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag"><i class="fas fa-fire"></i> Limited Time</span>
+                <h2 class="section-title">Hot Deals</h2>
+                <p class="section-subtitle">Don't miss these incredible savings on amazing trips</p>
+            </div>
+            <div class="package-grid">
+                @foreach (var package in Model.OnSalePackages)
+                {
+                    <partial name="_PackageCard" model="package" />
+                }
+            </div>
+            <div class="section-cta">
+                <a asp-controller="Packages" asp-action="Index" asp-route-onSaleOnly="true" class="btn btn-outline">
+                    View All Deals <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section section-featured">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag"><i class="fas fa-star"></i> Most Popular</span>
+            <h2 class="section-title">Featured Destinations</h2>
+            <p class="section-subtitle">Explore our most loved travel experiences</p>
+        </div>
+        <div class="package-grid">
+            @foreach (var package in Model.FeaturedPackages)
+            {
+                <partial name="_PackageCard" model="package" />
+            }
+        </div>
+        <div class="section-cta">
+            <a asp-controller="Packages" asp-action="Index" class="btn btn-primary">
+                Browse All @Model.TotalTripsCount Trips <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section-features">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Secure Booking</h3>
+                <p>Your payments are protected with industry-standard SSL encryption</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                <h3>Best Price Guarantee</h3>
+                <p>Find a lower price? We'll match it and give you 10% off</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>24/7 Support</h3>
+                <p>Our travel experts are always here to help you</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>Flexible Cancellation</h3>
+                <p>Plans change. Cancel with ease up to 14 days before departure</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.ServiceReviews.Any())
+{
+    <section class="section section-reviews">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag"><i class="fas fa-comments"></i> Testimonials</span>
+                <h2 class="section-title">What Users Think About Our Service</h2>
+                <p class="section-subtitle">Real feedback from our customers about their booking experience</p>
+            </div>
+            <div class="reviews-grid">
+                @foreach (var review in Model.ServiceReviews)
+                {
+                    <div class="review-card">
+                        <div class="review-stars">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="fas fa-star @(i <= review.Rating ? "filled" : "")"></i>
+                            }
+                        </div>
+                        <h4 class="review-title">@review.Title</h4>
+                        <p class="review-content">"@review.Content"</p>
+                        <div class="review-author">
+                            <div class="author-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="author-info">
+                                <span class="author-name">@review.UserName</span>
+                                <span class="review-date">@review.CreatedAt.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section section-cta-banner">
+    <div class="container">
+        <div class="cta-banner">
+            <div class="cta-content">
+                <h2>Ready to Start Your Journey?</h2>
+                <p>Join thousands of happy travelers who have discovered the world with us</p>
+            </div>
+            <div class="cta-actions">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus"></i> Create Free Account
+                    </a>
+                }
+                <a asp-controller="Packages" asp-action="Index" class="btn btn-outline btn-lg">
+                    <i class="fas fa-globe"></i> Explore Destinations
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Dynamic trip counter update
+        async function updateTripCount() {
+            try {
+                const response = await fetch('/Packages/GetTripCount');
+                const data = await response.json();
+                document.getElementById('trip-counter').textContent = data.count;
+            } catch (e) {
+                console.log('Could not update trip count');
+            }
+        }
+        // Update every 30 seconds
+        setInterval(updateTripCount, 30000);
+    </script>
+}

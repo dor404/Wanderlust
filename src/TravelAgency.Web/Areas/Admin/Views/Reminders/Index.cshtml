@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "Reminders & Maintenance";
+    var reminderDays = ViewBag.ReminderDays as int? ?? 5;
+    var upcomingDepartures = ViewBag.UpcomingDepartures as IList<Booking> ?? new List<Booking>();
+    var expiredWaitingList = ViewBag.ExpiredWaitingList as IList<WaitingListEntry> ?? new List<WaitingListEntry>();
+}
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2><i class="fas fa-bell"></i> Departure Reminders</h2>
+    </div>
+    <div class="card-body">
+        <p>Send reminders to customers whose trips are @reminderDays days away.</p>
+        
+        @if (upcomingDepartures.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Package</th>
+                        <th>Departure</th>
+                        <th>Days Until</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in upcomingDepartures)
+                    {
+                        <tr>
+                            <td>@booking.User.FullName</td>
+                            <td>@booking.DepartureOption.TravelPackage.Name</td>
+                            <td>@booking.DepartureOption.StartDate.ToString("MMM dd, yyyy")</td>
+                            <td>@((booking.DepartureOption.StartDate - DateTime.UtcNow).Days) days</td>
+                            <td>
+                                <form asp-action="SendReminderToBooking" asp-route-bookingId="@booking.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline">
+                                        <i class="fas fa-envelope"></i> Send
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            
+            <form asp-action="SendDepartureReminders" method="post" class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Send All Reminders
+                </button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted">No departures in the next @reminderDays days.</p>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2><i class="fas fa-clock"></i> Expired Waiting List Invitations</h2>
+    </div>
+    <div class="card-body">
+        <p>Process expired waiting list invitations and notify next in line.</p>
+        
+        @if (expiredWaitingList.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Package</th>
+                        <th>Expired At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in expiredWaitingList)
+                    {
+                        <tr>
+                            <td>@entry.User.FullName</td>
+                            <td>@entry.DepartureOption.TravelPackage.Name</td>
+                            <td>@entry.ExpiresAt?.ToString("MMM dd, HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">No expired invitations.</p>
+        }
+        
+        <form asp-action="ProcessExpiredWaitingList" method="post" class="mt-4">
+            <button type="submit" class="btn btn-warning">
+                <i class="fas fa-sync"></i> Process Expired Invitations
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2><i class="fas fa-trash-alt"></i> Release Expired Bookings</h2>
+    </div>
+    <div class="card-body">
+        <p>Release bookings that have been pending payment for more than 30 minutes.</p>
+        <form asp-action="ReleaseExpiredBookings" method="post">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Release Expired Bookings
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="card-header">
+        <h2><i class="fas fa-info-circle"></i> Scheduled Tasks Info</h2>
+    </div>
+    <div class="card-body">
+        <p>For production deployment, set up Windows Task Scheduler or a background service to call these endpoints periodically:</p>
+        <ul>
+            <li><code>POST /Admin/Reminders/SendDepartureReminders</code> - Daily</li>
+            <li><code>POST /Admin/Reminders/ProcessExpiredWaitingList</code> - Every hour</li>
+            <li><code>POST /Admin/Reminders/ReleaseExpiredBookings</code> - Every 15 minutes</li>
+        </ul>
+    </div>
+</div>

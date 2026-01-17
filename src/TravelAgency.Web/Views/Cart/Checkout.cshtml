@@ -1,0 +1,209 @@
+@model ShoppingCartViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-credit-card"></i> Checkout
+        </h1>
+        <p class="page-subtitle">Complete your booking for @Model.ItemCount trip(s)</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="checkout-layout">
+            <div class="checkout-items">
+                <h2><i class="fas fa-list"></i> Your Trips</h2>
+                
+                @foreach (var item in Model.Items)
+                {
+                    <div class="checkout-item">
+                        <div class="checkout-item-image">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.PackageName" />
+                            }
+                        </div>
+                        <div class="checkout-item-details">
+                            <h3>@item.PackageName</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> @item.Destination, @item.Country</p>
+                            <p><i class="fas fa-calendar"></i> @item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</p>
+                            <p><i class="fas fa-bed"></i> @item.RoomsToBook room(s), @item.NumberOfGuests guest(s)</p>
+                        </div>
+                        <div class="checkout-item-price">
+                            $@item.TotalPrice.ToString("N0")
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="checkout-form">
+                <form asp-action="ProcessCheckout" method="post">
+                    <div class="form-card">
+                        <h3>Special Requests (Optional)</h3>
+                        <div class="form-group">
+                            <textarea name="specialRequests" class="form-textarea" rows="4"
+                                      placeholder="Any dietary requirements, accessibility needs, or special occasions?"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Payment Summary</h3>
+                        
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="summary-line">
+                                <span>@item.PackageName</span>
+                                <span>$@item.TotalPrice.ToString("N0")</span>
+                            </div>
+                        }
+                        
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span>$@Model.Subtotal.ToString("N0")</span>
+                        </div>
+
+                        <div class="checkout-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>You'll have 30 minutes to complete payment after clicking "Place Order".</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-lock"></i> Place Order
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-ghost btn-block">
+                            <i class="fas fa-arrow-left"></i> Back to Cart
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .checkout-layout {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+        align-items: start;
+    }
+    
+    .checkout-items h2 {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+        color: #2c3e50;
+    }
+    
+    .checkout-item {
+        display: grid;
+        grid-template-columns: 120px 1fr auto;
+        gap: 1rem;
+        background: white;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1rem;
+    }
+    
+    .checkout-item-image {
+        width: 120px;
+        height: 80px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .checkout-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .checkout-item-details h3 {
+        margin: 0 0 0.25rem;
+        font-size: 1rem;
+        color: #2c3e50;
+    }
+    
+    .checkout-item-details p {
+        margin: 0.25rem 0;
+        font-size: 0.875rem;
+        color: #6c7a89;
+    }
+    
+    .checkout-item-details i {
+        width: 1rem;
+        color: #c4a35a;
+    }
+    
+    .checkout-item-price {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d5a5a;
+        align-self: center;
+    }
+    
+    .form-card,
+    .summary-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1rem;
+    }
+    
+    .form-card h3,
+    .summary-card h3 {
+        margin: 0 0 1rem;
+        font-size: 1.125rem;
+        color: #2c3e50;
+    }
+    
+    .summary-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        font-size: 0.9375rem;
+        color: #6c7a89;
+        border-bottom: 1px solid #e8e5e0;
+    }
+    
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .checkout-note {
+        display: flex;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: #f5f3ef;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: #6c7a89;
+        margin-bottom: 1rem;
+    }
+    
+    .checkout-note i {
+        color: #c4a35a;
+    }
+    
+    .btn-block {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+    
+    @@media (max-width: 900px) {
+        .checkout-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

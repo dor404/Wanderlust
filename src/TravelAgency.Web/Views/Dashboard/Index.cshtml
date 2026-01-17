@@ -1,0 +1,290 @@
+@model UserDashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">Welcome back, @Model.UserName</h1>
+        <p class="page-subtitle">Manage your bookings and travel plans</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-suitcase"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value">@Model.ActiveBookingsCount</span>
+                    <span class="stat-label">Active Bookings</span>
+                </div>
+                <div class="stat-limit">of @Model.MaxAllowedBookings max</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-plane-departure"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value">@Model.UpcomingBookings.Count()</span>
+                    <span class="stat-label">Upcoming Trips</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value">@Model.WaitingListEntries.Count()</span>
+                    <span class="stat-label">On Waiting Lists</span>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.PendingBookings.Any())
+        {
+            <div class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-exclamation-circle text-warning"></i> Pending Payment
+                </h2>
+                <div class="bookings-list">
+                    @foreach (var booking in Model.PendingBookings)
+                    {
+                        <div class="booking-card booking-pending">
+                            <div class="booking-image">
+                                @if (!string.IsNullOrEmpty(booking.ImageUrl))
+                                {
+                                    <img src="@booking.ImageUrl" alt="@booking.PackageName" />
+                                }
+                            </div>
+                            <div class="booking-content">
+                                <h3>@booking.PackageName</h3>
+                                <p class="booking-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    @booking.Destination, @booking.Country
+                                </p>
+                                <div class="booking-meta">
+                                    <span><i class="fas fa-calendar"></i> @booking.StartDate.ToString("MMM dd, yyyy")</span>
+                                    <span><i class="fas fa-clock"></i> @booking.Duration days</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <span class="booking-price">$@booking.TotalPrice.ToString("N0")</span>
+                                <a asp-controller="Payment" asp-action="Payment" asp-route-bookingId="@booking.Id" 
+                                   class="btn btn-primary">
+                                    <i class="fas fa-credit-card"></i> Complete Payment
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.WaitingListEntries.Any(w => w.CanBook))
+        {
+            <div class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-bell text-success"></i> Your Turn to Book!
+                </h2>
+                <div class="alert alert-success">
+                    <i class="fas fa-star"></i>
+                    <span>Great news! A spot has opened up for you. Book now before your invitation expires!</span>
+                </div>
+                @foreach (var entry in Model.WaitingListEntries.Where(w => w.CanBook))
+                {
+                    <div class="booking-card booking-invite">
+                        <div class="booking-content">
+                            <h3>@entry.PackageName</h3>
+                            <p class="booking-location">
+                                <i class="fas fa-map-marker-alt"></i> @entry.Destination
+                            </p>
+                            <p class="booking-dates">
+                                <i class="fas fa-calendar"></i>
+                                @entry.StartDate.ToString("MMM dd") - @entry.EndDate.ToString("MMM dd, yyyy")
+                            </p>
+                            @if (entry.ExpiresAt.HasValue)
+                            {
+                                <p class="expiry-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Expires: @entry.ExpiresAt.Value.ToString("MMM dd 'at' HH:mm") UTC
+                                </p>
+                            }
+                        </div>
+                        <div class="booking-actions">
+                            <a asp-controller="Booking" asp-action="BookFromWaitingList" 
+                               asp-route-departureOptionId="@entry.Id" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Book Now
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.UpcomingBookings.Any())
+        {
+            <div class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-plane"></i> Upcoming Trips
+                </h2>
+                <div class="bookings-list">
+                    @foreach (var booking in Model.UpcomingBookings)
+                    {
+                        <div class="booking-card">
+                            <div class="booking-image">
+                                @if (!string.IsNullOrEmpty(booking.ImageUrl))
+                                {
+                                    <img src="@booking.ImageUrl" alt="@booking.PackageName" />
+                                }
+                            </div>
+                            <div class="booking-content">
+                                <h3>@booking.PackageName</h3>
+                                <p class="booking-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    @booking.Destination, @booking.Country
+                                </p>
+                                <div class="booking-meta">
+                                    <span><i class="fas fa-calendar"></i> @booking.StartDate.ToString("MMM dd, yyyy")</span>
+                                    <span><i class="fas fa-clock"></i> @booking.Duration days</span>
+                                    <span><i class="fas fa-users"></i> @booking.NumberOfGuests guests</span>
+                                </div>
+                                <div class="countdown-badge">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    @booking.DaysUntilDeparture days until departure
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <a asp-controller="Booking" asp-action="Details" asp-route-id="@booking.Id" 
+                                   class="btn btn-outline btn-sm">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                                <a asp-controller="Dashboard" asp-action="DownloadItinerary" asp-route-bookingId="@booking.Id" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-download"></i> Itinerary
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.WaitingListEntries.Any(w => !w.CanBook))
+        {
+            <div class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-clock"></i> Waiting Lists
+                </h2>
+                <div class="bookings-list">
+                    @foreach (var entry in Model.WaitingListEntries.Where(w => !w.CanBook))
+                    {
+                        <div class="booking-card booking-waiting">
+                            <div class="booking-content">
+                                <h3>@entry.PackageName</h3>
+                                <p class="booking-location">
+                                    <i class="fas fa-map-marker-alt"></i> @entry.Destination
+                                </p>
+                                <p class="booking-dates">
+                                    <i class="fas fa-calendar"></i>
+                                    @entry.StartDate.ToString("MMM dd") - @entry.EndDate.ToString("MMM dd, yyyy")
+                                </p>
+                                <div class="waiting-info">
+                                    <span class="position">Position: #@entry.Position of @entry.TotalWaiting</span>
+                                    <span class="estimate">Est. wait: @entry.EstimatedWaitTime</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <form asp-controller="Booking" asp-action="LeaveWaitingList" method="post" style="display:inline;">
+                                    <input type="hidden" name="departureOptionId" value="@entry.Id" />
+                                    <button type="submit" class="btn btn-ghost btn-sm">
+                                        <i class="fas fa-times"></i> Leave List
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.PastBookings.Any() && Model.ShowPastTrips)
+        {
+            <div class="dashboard-section">
+                <h2 class="section-title">
+                    <i class="fas fa-history"></i> Past Trips
+                </h2>
+                <div class="bookings-list">
+                    @foreach (var booking in Model.PastBookings.Take(5))
+                    {
+                        <div class="booking-card booking-past">
+                            <div class="booking-image">
+                                @if (!string.IsNullOrEmpty(booking.ImageUrl))
+                                {
+                                    <img src="@booking.ImageUrl" alt="@booking.PackageName" />
+                                }
+                            </div>
+                            <div class="booking-content">
+                                <h3>@booking.PackageName</h3>
+                                <p class="booking-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    @booking.Destination, @booking.Country
+                                </p>
+                                <div class="booking-meta">
+                                    <span><i class="fas fa-calendar"></i> @booking.StartDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <a asp-controller="Review" asp-action="CreateTripReview" asp-route-packageId="@booking.PackageId" 
+                                   class="btn btn-outline btn-sm">
+                                    <i class="fas fa-star"></i> Leave Review
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!Model.UpcomingBookings.Any() && !Model.PendingBookings.Any() && !Model.WaitingListEntries.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-suitcase-rolling"></i>
+                <h3>No trips yet</h3>
+                <p>Start planning your next adventure!</p>
+                <a asp-controller="Packages" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Explore Trips
+                </a>
+            </div>
+        }
+
+        <div class="dashboard-section">
+            <h2 class="section-title">
+                <i class="fas fa-comment"></i> Share Your Experience
+            </h2>
+            <div class="review-cta">
+                <p>Help other travelers by sharing your experience with our service!</p>
+                <a asp-controller="Review" asp-action="CreateServiceReview" class="btn btn-outline">
+                    <i class="fas fa-star"></i> Write a Service Review
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

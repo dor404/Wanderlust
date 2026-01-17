@@ -1,0 +1,168 @@
+@model PackageListViewModel
+@{
+    ViewData["Title"] = "Explore Trips";
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Explore Our Trips</h1>
+        <p class="page-subtitle">@Model.TotalCount amazing destinations await you</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="gallery-layout">
+            <aside class="filters-sidebar">
+                <form asp-action="Index" method="get" class="filters-form">
+                    <div class="filter-section">
+                        <h3><i class="fas fa-search"></i> Search</h3>
+                        <input type="text" name="search" value="@Model.Filters.SearchQuery" 
+                               placeholder="Search destinations..." class="form-input" />
+                    </div>
+
+                    <div class="filter-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Destination</h3>
+                        <select name="destination" class="form-select">
+                            <option value="">All Destinations</option>
+                            @foreach (var dest in Model.Filters.AvailableDestinations)
+                            {
+                                <option value="@dest" selected="@(Model.Filters.Destination == dest)">@dest</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3><i class="fas fa-globe"></i> Country</h3>
+                        <select name="country" class="form-select">
+                            <option value="">All Countries</option>
+                            @foreach (var country in Model.Filters.AvailableCountries)
+                            {
+                                <option value="@country" selected="@(Model.Filters.Country == country)">@country</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3><i class="fas fa-tag"></i> Category</h3>
+                        <select name="type" class="form-select">
+                            <option value="">All Categories</option>
+                            @foreach (PackageType type in Enum.GetValues(typeof(PackageType)))
+                            {
+                                <option value="@type" selected="@(Model.Filters.PackageType == type)">@type</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3><i class="fas fa-dollar-sign"></i> Price Range</h3>
+                        <div class="price-inputs">
+                            <input type="number" name="minPrice" value="@Model.Filters.MinPrice" 
+                                   placeholder="Min" class="form-input" />
+                            <span>to</span>
+                            <input type="number" name="maxPrice" value="@Model.Filters.MaxPrice" 
+                                   placeholder="Max" class="form-input" />
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3><i class="fas fa-calendar"></i> Travel Date</h3>
+                        <input type="date" name="dateFrom" value="@Model.Filters.TravelDateFrom?.ToString("yyyy-MM-dd")" 
+                               class="form-input" placeholder="From" />
+                        <input type="date" name="dateTo" value="@Model.Filters.TravelDateTo?.ToString("yyyy-MM-dd")" 
+                               class="form-input" placeholder="To" style="margin-top: 0.5rem;" />
+                    </div>
+
+                    <div class="filter-section">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="onSaleOnly" value="true" 
+                                   checked="@Model.Filters.OnSaleOnly" />
+                            <span><i class="fas fa-fire"></i> On Sale Only</span>
+                        </label>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a asp-action="Index" class="btn btn-ghost btn-block">
+                            <i class="fas fa-times"></i> Clear All
+                        </a>
+                    </div>
+                </form>
+            </aside>
+
+            <div class="gallery-content">
+                <div class="gallery-toolbar">
+                    <div class="results-count">
+                        <strong>@Model.TotalCount</strong> trips found
+                    </div>
+                    <div class="sort-options">
+                        <label>Sort by:</label>
+                        <select onchange="window.location.href = this.value" class="form-select form-select-sm">
+                            <option value="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = "popularity" })" selected="@(Model.CurrentSort == "popularity")">
+                                Popularity
+                            </option>
+                            <option value="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = "price_asc" })" selected="@(Model.CurrentSort == "price_asc")">
+                                Price: Low to High
+                            </option>
+                            <option value="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = "price_desc" })" selected="@(Model.CurrentSort == "price_desc")">
+                                Price: High to Low
+                            </option>
+                            <option value="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = "date" })" selected="@(Model.CurrentSort == "date")">
+                                Departure Date
+                            </option>
+                            <option value="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = "category" })" selected="@(Model.CurrentSort == "category")">
+                                Category
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (Model.Packages.Any())
+                {
+                    <div class="package-grid">
+                        @foreach (var package in Model.Packages)
+                        {
+                            <partial name="_PackageCard" model="package" />
+                        }
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav class="pagination">
+                            @if (Model.CurrentPage > 1)
+                            {
+                                <a href="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = Model.CurrentSort, page = Model.CurrentPage - 1 })" 
+                                   class="pagination-link">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </a>
+                            }
+                            
+                            <span class="pagination-info">
+                                Page @Model.CurrentPage of @Model.TotalPages
+                            </span>
+                            
+                            @if (Model.CurrentPage < Model.TotalPages)
+                            {
+                                <a href="@Url.Action("Index", new { search = Model.Filters.SearchQuery, destination = Model.Filters.Destination, country = Model.Filters.Country, type = Model.Filters.PackageType, minPrice = Model.Filters.MinPrice, maxPrice = Model.Filters.MaxPrice, dateFrom = Model.Filters.TravelDateFrom, dateTo = Model.Filters.TravelDateTo, onSaleOnly = Model.Filters.OnSaleOnly, sort = Model.CurrentSort, page = Model.CurrentPage + 1 })" 
+                                   class="pagination-link">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </a>
+                            }
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>No trips found</h3>
+                        <p>Try adjusting your filters or search terms</p>
+                        <a asp-action="Index" class="btn btn-primary">View All Trips</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

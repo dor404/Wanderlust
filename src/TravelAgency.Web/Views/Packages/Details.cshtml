@@ -1,0 +1,235 @@
+@model PackageDetailViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="package-detail">
+    <div class="detail-hero">
+        <div class="hero-gallery">
+            <div class="gallery-main">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" />
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl2) || !string.IsNullOrEmpty(Model.ImageUrl3))
+            {
+                <div class="gallery-thumbnails">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl2))
+                    {
+                        <img src="@Model.ImageUrl2" alt="@Model.Name" />
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl3))
+                    {
+                        <img src="@Model.ImageUrl3" alt="@Model.Name" />
+                    }
+                </div>
+            }
+        </div>
+        <div class="hero-overlay">
+            @if (Model.IsOnSale)
+            {
+                <span class="hero-badge badge-sale">
+                    <i class="fas fa-fire"></i> @Model.DiscountPercentage?.ToString("0")% OFF
+                </span>
+            }
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="detail-content">
+            <div class="detail-main">
+                <div class="detail-header">
+                    <div class="detail-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>@Model.Destination, @Model.Country</span>
+                    </div>
+                    <h1 class="detail-title">@Model.Name</h1>
+                    <div class="detail-meta">
+                        <span class="meta-badge">
+                            <i class="fas fa-tag"></i> @Model.PackageType
+                        </span>
+                        <span class="meta-badge">
+                            <i class="fas fa-users"></i> @Model.AgeRestriction
+                        </span>
+                        @if (Model.ReviewCount > 0)
+                        {
+                            <span class="meta-badge rating">
+                                <i class="fas fa-star"></i> @Model.AverageRating.ToString("0.0")
+                                <span>(@Model.ReviewCount reviews)</span>
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h2><i class="fas fa-info-circle"></i> About This Trip</h2>
+                    <div class="description">
+                        @Html.Raw(Model.Description.Replace("\n", "<br/>"))
+                    </div>
+                </div>
+
+                @if (Model.DepartureOptions.Any())
+                {
+                    <div class="detail-section">
+                        <h2><i class="fas fa-calendar-alt"></i> Available Departures</h2>
+                        <div class="departures-list">
+                            @foreach (var departure in Model.DepartureOptions)
+                            {
+                                <div class="departure-card @(departure.IsSoldOut ? "sold-out" : "")">
+                                    <div class="departure-dates">
+                                        <div class="date-range">
+                                            <span class="date-start">@departure.StartDate.ToString("MMM dd, yyyy")</span>
+                                            <i class="fas fa-arrow-right"></i>
+                                            <span class="date-end">@departure.EndDate.ToString("MMM dd, yyyy")</span>
+                                        </div>
+                                        <span class="duration">@departure.Duration days</span>
+                                    </div>
+                                    <div class="departure-info">
+                                        <div class="departure-price">
+                                            @if (Model.IsOnSale)
+                                            {
+                                                <span class="price-original">$@Model.BasePrice.ToString("N0")</span>
+                                            }
+                                            <span class="price-current">$@departure.Price.ToString("N0")</span>
+                                            <span class="price-unit">per person</span>
+                                        </div>
+                                        <div class="departure-availability">
+                                            @if (departure.IsSoldOut)
+                                            {
+                                                <span class="status status-sold-out">
+                                                    <i class="fas fa-times-circle"></i> Sold Out
+                                                </span>
+                                                @if (departure.WaitingListCount > 0)
+                                                {
+                                                    <span class="waiting-count">@departure.WaitingListCount waiting</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="status status-available">
+                                                    <i class="fas fa-check-circle"></i> @departure.AvailableRooms rooms left
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="departure-actions">
+                                        @if (departure.IsBookable)
+                                        {
+                                            <form asp-controller="Cart" asp-action="Add" method="post" style="display:inline;">
+                                                <input type="hidden" name="departureOptionId" value="@departure.Id" />
+                                                <input type="hidden" name="rooms" value="1" />
+                                                <input type="hidden" name="guests" value="1" />
+                                                <button type="submit" class="btn btn-outline">
+                                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                                </button>
+                                            </form>
+                                            <a asp-controller="Booking" asp-action="Create" asp-route-departureOptionId="@departure.Id" 
+                                               class="btn btn-primary">
+                                                <i class="fas fa-bolt"></i> Buy Now
+                                            </a>
+                                        }
+                                        else if (departure.IsSoldOut)
+                                        {
+                                            <a asp-controller="Booking" asp-action="JoinWaitingList" asp-route-departureOptionId="@departure.Id" 
+                                               class="btn btn-secondary">
+                                                <i class="fas fa-bell"></i> Join Waiting List
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="btn btn-disabled">
+                                                <i class="fas fa-clock"></i> Not Available
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Reviews.Any())
+                {
+                    <div class="detail-section">
+                        <h2><i class="fas fa-comments"></i> Reviews</h2>
+                        <div class="reviews-list">
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <div class="review-item">
+                                    <div class="review-header">
+                                        <div class="reviewer">
+                                            <div class="reviewer-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="reviewer-info">
+                                                <span class="reviewer-name">@review.UserName</span>
+                                                <span class="review-date">@review.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                            </div>
+                                        </div>
+                                        <div class="review-rating">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star @(i <= review.Rating ? "filled" : "")"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <h4 class="review-title">@review.Title</h4>
+                                    <p class="review-content">@review.Content</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <aside class="detail-sidebar">
+                <div class="price-card">
+                    <div class="price-header">
+                        <span class="price-label">Starting from</span>
+                        @if (Model.IsOnSale)
+                        {
+                            <span class="price-original">$@Model.BasePrice.ToString("N0")</span>
+                        }
+                        <span class="price-current">$@Model.CurrentPrice.ToString("N0")</span>
+                        <span class="price-unit">per person</span>
+                    </div>
+                    @if (Model.DepartureOptions.Any(d => d.IsBookable))
+                    {
+                        var firstAvailable = Model.DepartureOptions.First(d => d.IsBookable);
+                        <a asp-controller="Booking" asp-action="Create" asp-route-departureOptionId="@firstAvailable.Id" 
+                           class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-shopping-cart"></i> Book Now
+                        </a>
+                    }
+                    else if (Model.DepartureOptions.Any())
+                    {
+                        var firstDeparture = Model.DepartureOptions.First();
+                        <a asp-controller="Booking" asp-action="JoinWaitingList" asp-route-departureOptionId="@firstDeparture.Id" 
+                           class="btn btn-secondary btn-lg btn-block">
+                            <i class="fas fa-bell"></i> Join Waiting List
+                        </a>
+                    }
+                </div>
+
+                <div class="info-card">
+                    <h3>Trip Highlights</h3>
+                    <ul class="highlights-list">
+                        <li><i class="fas fa-check"></i> Professional guides</li>
+                        <li><i class="fas fa-check"></i> Comfortable accommodations</li>
+                        <li><i class="fas fa-check"></i> Most meals included</li>
+                        <li><i class="fas fa-check"></i> Airport transfers</li>
+                        <li><i class="fas fa-check"></i> 24/7 support</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>Need Help?</h3>
+                    <p>Our travel experts are here to assist you.</p>
+                    <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> support@wanderlust-travel.com</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

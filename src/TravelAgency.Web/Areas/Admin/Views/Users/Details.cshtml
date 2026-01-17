@@ -1,0 +1,99 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = $"User Details - {Model.FullName}";
+    var roles = ViewBag.Roles as IList<string>;
+    var bookings = ViewBag.Bookings as IList<Booking>;
+}
+
+<div class="admin-toolbar">
+    <a asp-action="Index" class="btn btn-ghost">
+        <i class="fas fa-arrow-left"></i> Back to Users
+    </a>
+</div>
+
+<div class="detail-layout">
+    <div class="admin-card">
+        <div class="card-header">
+            <h2><i class="fas fa-user"></i> User Information</h2>
+        </div>
+        <div class="card-body">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">Full Name</span>
+                    <span class="value">@Model.FullName</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Email</span>
+                    <span class="value">@Model.Email</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Roles</span>
+                    <span class="value">
+                        @if (roles != null)
+                        {
+                            foreach (var role in roles)
+                            {
+                                <span class="role-badge role-@role.ToLower()">@role</span>
+                            }
+                        }
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Status</span>
+                    <span class="value">
+                        @if (Model.IsActive)
+                        {
+                            <span class="status-badge status-confirmed">Active</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-cancelled">Inactive</span>
+                        }
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Member Since</span>
+                    <span class="value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="card-header">
+            <h2><i class="fas fa-calendar-check"></i> Booking History</h2>
+        </div>
+        <div class="card-body">
+            @if (bookings != null && bookings.Any())
+            {
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Package</th>
+                            <th>Dates</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in bookings)
+                        {
+                            <tr>
+                                <td>#@booking.Id.ToString("D6")</td>
+                                <td>@booking.DepartureOption.TravelPackage.Name</td>
+                                <td>@booking.DepartureOption.StartDate.ToString("MMM dd, yyyy")</td>
+                                <td>$@booking.TotalPrice.ToString("N0")</td>
+                                <td><span class="status-badge status-@booking.Status.ToString().ToLower()">@booking.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No bookings found.</p>
+            }
+        </div>
+    </div>
+</div>

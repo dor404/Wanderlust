@@ -1,0 +1,61 @@
+@model JoinWaitingListViewModel
+@{
+    ViewData["Title"] = "Join Waiting List";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">Join the Waiting List</h1>
+        <p class="page-subtitle">@Model.PackageName</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container-sm">
+        <div class="card card-centered">
+            <div class="card-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <h2>This departure is currently sold out</h2>
+            <p class="card-description">
+                Don't worry! Join our waiting list and we'll notify you immediately when a spot becomes available.
+            </p>
+
+            <div class="waiting-info">
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>@Model.Destination</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>@Model.StartDate.ToString("MMM dd") - @Model.EndDate.ToString("MMM dd, yyyy")</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-users"></i>
+                    <span>@Model.CurrentWaitingCount people currently waiting</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>Estimated wait: @Model.EstimatedWaitTime</span>
+                </div>
+            </div>
+
+            <div class="card-note">
+                <i class="fas fa-info-circle"></i>
+                <p>When a spot opens up, you'll receive an email notification and have 24 hours to complete your booking.</p>
+            </div>
+
+            <form asp-action="JoinWaitingList" method="post">
+                <input type="hidden" asp-for="DepartureOptionId" />
+                <div class="card-actions">
+                    <a asp-controller="Packages" asp-action="Index" class="btn btn-ghost">
+                        <i class="fas fa-arrow-left"></i> Browse Other Trips
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-bell"></i> Join Waiting List
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

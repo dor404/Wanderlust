@@ -1,0 +1,133 @@
+@model CreateBookingViewModel
+@{
+    ViewData["Title"] = "Book Your Trip";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">Complete Your Booking</h1>
+        <p class="page-subtitle">@Model.Package.Name - @Model.Package.Destination</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="booking-layout">
+            <div class="booking-form-container">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="DepartureOptionId" />
+                    
+                    <div class="form-card">
+                        <h2><i class="fas fa-users"></i> Booking Details</h2>
+                        
+                        <div class="form-group">
+                            <label asp-for="RoomsToBook" class="form-label">Number of Rooms</label>
+                            <select asp-for="RoomsToBook" class="form-select" id="roomsSelect">
+                                @for (int i = 1; i <= Math.Min(10, Model.DepartureOption.AvailableRooms); i++)
+                                {
+                                    <option value="@i">@i room(s)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="RoomsToBook" class="form-error"></span>
+                            <span class="form-hint">@Model.DepartureOption.AvailableRooms rooms available</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="NumberOfGuests" class="form-label">Number of Guests</label>
+                            <input asp-for="NumberOfGuests" type="number" min="1" max="50" class="form-input" id="guestsInput" />
+                            <span asp-validation-for="NumberOfGuests" class="form-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="SpecialRequests" class="form-label">Special Requests (Optional)</label>
+                            <textarea asp-for="SpecialRequests" class="form-textarea" rows="3" 
+                                      placeholder="Dietary requirements, accessibility needs, celebrations..."></textarea>
+                            <span asp-validation-for="SpecialRequests" class="form-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a asp-controller="Packages" asp-action="Details" asp-route-id="@Model.Package.Id" class="btn btn-ghost">
+                            <i class="fas fa-arrow-left"></i> Back to Trip
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-lock"></i> Proceed to Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="booking-summary">
+                <div class="summary-card">
+                    <div class="summary-image">
+                        @if (!string.IsNullOrEmpty(Model.Package.ImageUrl))
+                        {
+                            <img src="@Model.Package.ImageUrl" alt="@Model.Package.Name" />
+                        }
+                    </div>
+                    <div class="summary-content">
+                        <h3>@Model.Package.Name</h3>
+                        <p class="summary-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            @Model.Package.Destination, @Model.Package.Country
+                        </p>
+                        
+                        <div class="summary-details">
+                            <div class="detail-item">
+                                <span class="label">Dates</span>
+                                <span class="value">
+                                    @Model.DepartureOption.StartDate.ToString("MMM dd") - 
+                                    @Model.DepartureOption.EndDate.ToString("MMM dd, yyyy")
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Duration</span>
+                                <span class="value">@Model.DepartureOption.Duration days</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Price per person</span>
+                                <span class="value">
+                                    @if (Model.Package.IsOnSale)
+                                    {
+                                        <span class="price-strike">$@Model.Package.BasePrice.ToString("N0")</span>
+                                    }
+                                    $@Model.DepartureOption.Price.ToString("N0")
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="summary-total">
+                            <span class="total-label">Total</span>
+                            <span class="total-amount" id="totalPrice">$@Model.TotalPrice.ToString("N0")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h4><i class="fas fa-shield-alt"></i> Secure Booking</h4>
+                    <ul>
+                        <li><i class="fas fa-check"></i> SSL encrypted payment</li>
+                        <li><i class="fas fa-check"></i> No hidden fees</li>
+                        <li><i class="fas fa-check"></i> Instant confirmation</li>
+                        <li><i class="fas fa-check"></i> Free cancellation up to 14 days</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const pricePerRoom = @Model.DepartureOption.Price;
+        const roomsSelect = document.getElementById('roomsSelect');
+        const totalDisplay = document.getElementById('totalPrice');
+
+        roomsSelect.addEventListener('change', function() {
+            const rooms = parseInt(this.value);
+            const total = pricePerRoom * rooms;
+            totalDisplay.textContent = '$' + total.toLocaleString('en-US', {minimumFractionDigits: 0});
+        });
+    </script>
+}

@@ -1,0 +1,179 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<section class="page-header page-header-sm">
+    <div class="container">
+        <h1 class="page-title">Booking #@Model.Id.ToString("D6")</h1>
+        <p class="page-subtitle">@Model.PackageName</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="booking-details-layout">
+            <div class="details-main">
+                <div class="details-card">
+                    <div class="details-header">
+                        <div class="details-image">
+                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl" alt="@Model.PackageName" />
+                            }
+                        </div>
+                        <div class="details-info">
+                            <h2>@Model.PackageName</h2>
+                            <p class="location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                @Model.Destination, @Model.Country
+                            </p>
+                            <div class="status-badge status-@Model.Status.ToString().ToLower()">
+                                @Model.Status
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-calendar"></i> Departure</span>
+                            <span class="value">@Model.StartDate.ToString("dddd, MMMM dd, yyyy")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-calendar-check"></i> Return</span>
+                            <span class="value">@Model.EndDate.ToString("dddd, MMMM dd, yyyy")</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-clock"></i> Duration</span>
+                            <span class="value">@Model.Duration days</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-bed"></i> Rooms</span>
+                            <span class="value">@Model.RoomsBooked</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-users"></i> Guests</span>
+                            <span class="value">@Model.NumberOfGuests</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label"><i class="fas fa-receipt"></i> Booked On</span>
+                            <span class="value">@Model.CreatedAt.ToString("MMM dd, yyyy 'at' HH:mm")</span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.SpecialRequests))
+                    {
+                        <div class="special-requests">
+                            <h3><i class="fas fa-comment-alt"></i> Special Requests</h3>
+                            <p>@Model.SpecialRequests</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <aside class="details-sidebar">
+                <div class="summary-card">
+                    <h3>Payment Summary</h3>
+                    <div class="summary-row">
+                        <span>Total Price</span>
+                        <span>$@Model.TotalPrice.ToString("N2")</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Amount Paid</span>
+                        <span class="text-success">$@Model.PricePaid.ToString("N2")</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <span>Balance Due</span>
+                        <span>$@((Model.TotalPrice - Model.PricePaid).ToString("N2"))</span>
+                    </div>
+                </div>
+
+                @if (Model.IsUpcoming && Model.Status == BookingStatus.Confirmed)
+                {
+                    <div class="countdown-card" data-booking-id="@Model.Id">
+                        <h3><i class="fas fa-hourglass-half"></i> Countdown</h3>
+                        <div class="countdown-display">
+                            <div class="countdown-item">
+                                <span class="countdown-value" id="days">@Model.DaysUntilDeparture</span>
+                                <span class="countdown-label">Days</span>
+                            </div>
+                        </div>
+                        <p class="countdown-message">until your adventure begins!</p>
+                    </div>
+                }
+
+                <div class="actions-card">
+                    @if (Model.Status == BookingStatus.Confirmed)
+                    {
+                        <a asp-controller="Dashboard" asp-action="DownloadItinerary" asp-route-bookingId="@Model.Id" 
+                           class="btn btn-primary btn-block">
+                            <i class="fas fa-download"></i> Download Itinerary
+                        </a>
+                    }
+
+                    @if (Model.Status == BookingStatus.PendingPayment)
+                    {
+                        <a asp-controller="Payment" asp-action="Payment" asp-route-bookingId="@Model.Id" 
+                           class="btn btn-primary btn-block">
+                            <i class="fas fa-credit-card"></i> Complete Payment
+                        </a>
+                    }
+
+                    @if (Model.CanBeCancelled)
+                    {
+                        <button type="button" class="btn btn-outline btn-block" onclick="showCancelModal()">
+                            <i class="fas fa-times"></i> Cancel Booking
+                        </button>
+                        <p class="cancel-deadline">
+                            <i class="fas fa-info-circle"></i>
+                            Cancellation deadline: @Model.CancellationDeadline.ToString("MMM dd, yyyy")
+                        </p>
+                    }
+
+                    @if (Model.IsPast && Model.Status == BookingStatus.Confirmed)
+                    {
+                        <a asp-controller="Review" asp-action="CreateTripReview" asp-route-packageId="@Model.PackageId" 
+                           class="btn btn-outline btn-block">
+                            <i class="fas fa-star"></i> Leave a Review
+                        </a>
+                    }
+
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-ghost btn-block">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Cancel Modal -->
+<div id="cancelModal" class="modal">
+    <div class="modal-content">
+        <h3>Cancel Booking</h3>
+        <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+        <form asp-controller="Booking" asp-action="Cancel" method="post">
+            <input type="hidden" name="bookingId" value="@Model.Id" />
+            <div class="form-group">
+                <label class="form-label">Reason (optional)</label>
+                <textarea name="reason" class="form-textarea" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="hideCancelModal()">Keep Booking</button>
+                <button type="submit" class="btn btn-danger">Yes, Cancel Booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showCancelModal() {
+            document.getElementById('cancelModal').classList.add('active');
+        }
+        function hideCancelModal() {
+            document.getElementById('cancelModal').classList.remove('active');
+        }
+    </script>
+}
